@@ -12,11 +12,18 @@ def main():
 
     while True:
         # TODO 1: read what the user types, using input("> ")
-        user_text = input("Give input to chatting:")
+           
 
         # TODO 2: if user_text is "exit", stop the loop (use: break)
-        if user_text=="exit":
+        try:
+            user_text = input("Give input to chatting:") 
+        except (KeyboardInterrupt,EOFError) as k:
+            print("\nSagol!")
             break
+        
+        if user_text == "exit":
+          print("Bye!")
+          break
 
 
 
@@ -30,7 +37,7 @@ def main():
         # TODO 5: print the text of the reply
         #   hint: the text is in reply["content"]
         
-        print(reply["content"],sep="/n")
+        print(reply["content"])
         
 
 
