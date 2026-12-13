@@ -1,2 +1,1 @@
-def main() -> None:
-    print("Hello from tinycodingagent!")
+from tinycodingagent.main import main
