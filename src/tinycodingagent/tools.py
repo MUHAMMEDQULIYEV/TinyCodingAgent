@@ -57,13 +57,22 @@ def list_files(path: str = ".") -> str:
 
 def read_file(path: str) -> str:
     """Return the text content of the file at `path`."""
-    # TODO 6: open the file and return its text
-    #   hint: with open(path, encoding="utf-8") as f: ...
-    # TODO 7: return an "Error: ..." string if the file is missing or
-    #   is a folder (FileNotFoundError, IsADirectoryError)
-    # Bonus: very long files fill the model's context. Cut them off,
+    try:
+        # default mode "r" = read only; the file is never changed
+        with open(path, encoding="utf-8") as f:
+            return f.read()
+    # specific errors first, Exception last (it matches everything).
+    # each message tells the model what to try next.
+    except FileNotFoundError:
+        return f"Error: file not found: {path}. Use list_files to check the path."
+    except IsADirectoryError:
+        return f"Error: {path} is a folder. Use list_files instead."
+    except Exception as e:
+        # anything else, e.g. UnicodeDecodeError for images/binary files
+        return f"Error: {e}"
+
+    # Bonus (not done yet): very long files fill the model's context. Cut them off,
     #   e.g. keep the first 20_000 characters and add "...(truncated)".
-    pass
 
 
 # ---------------------------------------------------------------------------
@@ -90,6 +99,23 @@ TOOLS = [
             },
         },
     },
+    {
+        "type": "function",
+        "function": {
+            "name": "read_file",
+            "description": "open path and read it",
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "path": {
+                        "type": "string",
+                        "description": "path for reading",
+                    },
+                },
+                "required": ["path"],
+            },
+        },
+    },
     # TODO 8: write the schema for read_file, copying the shape above.
     #   It has one parameter, "path", and that one IS required.
 ]
@@ -102,13 +128,21 @@ TOOLS = [
 
 def run_tool(name: str, arguments: dict) -> str:
     """Run the tool the model asked for and return its result as a string."""
-    # TODO 9: if name is "list_files", call list_files(**arguments)
-    #   (** unpacks the dict: {"path": "src"} becomes path="src")
-    # TODO 10: same for "read_file"
-    # TODO 11: for any other name, return f"Error: unknown tool {name}"
-    #   (models sometimes invent tool names, so don't crash)
-    # Bonus: a dict like {"list_files": list_files, ...} replaces the ifs.
-    pass
+    # ** unpacks the dict: {"path": "src"} becomes path="src"
+    try:
+        if name == "list_files":
+            return list_files(**arguments)
+        elif name == "read_file":
+            return read_file(**arguments)
+        else:
+            # models sometimes invent tool names, so don't crash
+            return f"Error: unknown tool {name}"
+    except Exception as e:
+        # wrong arguments (missing "path", typo like "pth") fail while
+        # Python is *calling* the function, before the tool's own try runs,
+        # so they must be caught here
+        return f"Error: {e}"
+    # Bonus (later): a dict like {"list_files": list_files, ...} replaces the ifs.
 
 
 # ---------------------------------------------------------------------------
