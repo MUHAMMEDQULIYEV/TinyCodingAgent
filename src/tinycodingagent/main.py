@@ -21,7 +21,7 @@ def main():
             print("\nSagol!")
             break
         
-        if user_text == "exit":
+        if (user_text).lower().strip() == "exit":
           print("Bye!")
           break
 
