@@ -1,5 +1,5 @@
 from tinycodingagent.llm import chat
-
+from tinycodingagent.tools import run_tool,TOOLS
 
 
 def main():
@@ -11,10 +11,10 @@ def main():
     print("Chat started. Type 'exit' to quit.")
 
     while True:
-        # TODO 1: read what the user types, using input("> ")
+        
            
 
-        # TODO 2: if user_text is "exit", stop the loop (use: break)
+        
         try:
             user_text = input("Give input to chatting:") 
         except (KeyboardInterrupt,EOFError) as k:
@@ -27,21 +27,31 @@ def main():
 
 
 
-        # TODO 3: add the user's message to messages
+        
         #   hint: messages.append({"role": ..., "content": ...})
         messages.append({"role": "user", "content": user_text})
-
-        # TODO 4: call chat() with messages and save the result in `reply`
-        reply = chat(messages)
-
-        # TODO 5: print the text of the reply
-        #   hint: the text is in reply["content"]
+        while True:
+            reply = chat(messages,TOOLS)
+            messages.append(reply)
+            if "tool_calls" in reply:
+                for tool in reply["tool_calls"]:
+                    print(f"Tool name:{tool["function"]["name"]}")
+                    tool_name=tool["function"]["name"]
+                    tool_arguments=tool["function"]["arguments"]
+                    answer=run_tool(tool_name,tool_arguments)
+                    print(answer)
+                    messages.append({"role": "tool", "content": answer})
+            else:
+                 print(reply["content"])
+                 break
         
-        print(reply["content"])
+       
         
+       
+       
 
 
 
-        # TODO 6: add the reply to messages so the model remembers it
-        #   (why? see your note "LLM Has No Memory")
-        messages.append(reply)
+        
+        
+       
