@@ -14,6 +14,48 @@ uv run tinycodingagent
 Use another model that supports tool calling:
 `OLLAMA_MODEL=llama3.1 uv run tinycodingagent`
 
+## Example
+```text
+$ uv run tinycodingagent
+Chat started. Type 'exit' to quit.
+
+You > which files are here?
+
+● list_files(.)
+.
+├── .agents/
+├── .claude/
+├── playground/
+├── src/
+├── .env
+├── .python-version
+├── DEVLOG.md
+├── README.md
+├── pyproject.toml
+├── skills-lock.json
+└── uv.lock
+
+(answer shortened)
+
+You > read pyproject.toml and tell me the dependencies
+
+● read_file(pyproject.toml)
+└── 20 lines
+
+╭─ Agent ──────────────────────────────────────────────────────────────────────╮
+│ The pyproject.toml file lists the following dependencies:                    │
+│                                                                              │
+│  • ollama>=0.6.5                                                             │
+│  • rich>=15.0.0                                                              │
+│                                                                              │
+│ These are the required packages for the project. Let me know if you'd like   │
+│ to explore other sections of the file!                                       │
+╰──────────────────────────────────────────────────────────────────────────────╯
+
+You > exit
+Bye!
+```
+
 ## How it works
 1. Your message and the tool list go to the model.
 2. If the model asks for a tool, the agent runs it and sends back the result.

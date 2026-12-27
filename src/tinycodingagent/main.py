@@ -1,5 +1,6 @@
 from tinycodingagent.llm import chat
 from tinycodingagent.tools import run_tool,TOOLS
+from tinycodingagent.ui import show_answer, show_tool
 
 
 def main():
@@ -16,7 +17,7 @@ def main():
 
         
         try:
-            user_text = input("Give input to chatting:") 
+            user_text = input("\nYou > ") 
         except (KeyboardInterrupt,EOFError) as k:
             print("\nSagol!")
             break
@@ -35,14 +36,13 @@ def main():
             messages.append(reply)
             if "tool_calls" in reply:
                 for tool in reply["tool_calls"]:
-                    print(f"Tool name:{tool["function"]["name"]}")
                     tool_name=tool["function"]["name"]
                     tool_arguments=tool["function"]["arguments"]
                     answer=run_tool(tool_name,tool_arguments)
-                    print(answer)
+                    show_tool(tool_name, tool_arguments, answer)
                     messages.append({"role": "tool", "content": answer})
             else:
-                 print(reply["content"])
+                 show_answer(reply.get("content", ""))
                  break
         
        
